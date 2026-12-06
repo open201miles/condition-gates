@@ -3,9 +3,9 @@
 # condition-gates
 
 <p align="center">
-  <a href="https://github.com/ellmos-ai/condition-gates"><img src="https://img.shields.io/badge/python-3.10%2B-blue.svg" alt="Python 3.10+"></a>
+  <a href="https://github.com/open201miles/condition-gates"><img src="https://img.shields.io/badge/python-3.10%2B-blue.svg" alt="Python 3.10+"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="License: MIT"></a>
-  <a href="https://github.com/ellmos-ai/condition-gates/actions/workflows/ci.yml"><img src="https://img.shields.io/badge/CI-GitHub%20Actions-brightgreen.svg" alt="CI: GitHub Actions"></a>
+  <a href="https://github.com/open201miles/condition-gates/actions/workflows/ci.yml"><img src="https://img.shields.io/badge/CI-GitHub%20Actions-brightgreen.svg" alt="CI: GitHub Actions"></a>
   <a href="tests"><img src="https://img.shields.io/badge/tests-24%20passed%20%7C%20100%25%20gr%C3%BCn-brightgreen.svg" alt="Tests: 24 passed"></a>
   <a href="https://github.com/astral-sh/ruff"><img src="https://img.shields.io/badge/code%20style-ruff-261230.svg" alt="Ruff"></a>
   <a href="#storage-detect-it-otherwise-create-it"><img src="https://img.shields.io/badge/architecture-USMC%20%7C%20SQLite%20Fallback-orange.svg" alt="Architecture: USMC | SQLite Fallback"></a>
@@ -25,7 +25,7 @@ tool query. Gates survive the end of a session and an abort.
 
 Family: `.ORCHESTRATION` · Type: `library` (CLI + Python API) · Consumer: Skill `condition`
 
-Canonical source: `https://github.com/ellmos-ai/condition-gates`.
+Canonical source: `https://github.com/open201miles/condition-gates`.
 
 ---
 
@@ -202,13 +202,13 @@ The module guarantees the following deterministic runtime invariants across all 
 
 | Module / Repository | Responsibility | Integration with `condition-gates` |
 |---|---|---|
-| `ellmos-ai/condition-gates` | Sub-step condition tracking & proof enforcement | **This module** (Core library & CLI) |
-| `ellmos-ai/lock-master` | Multi-agent file & directory lock coordinator (`LOCK.*`) | Complementary: locks hold **other** actors away; gates block **self** |
-| `ellmos-ai/hook-master` | Policy enforcement & agent consent gates | Cross-verifies system-wide governance hooks |
-| `ellmos-ai/usmc` | Universal Shared Memory Core | Primary backend for cross-agent condition visibility |
-| `ellmos-ai/memoryhooker` | Persistent context & memory retrieval | Contextual recall of gate histories and proofs |
-| `ellmos-ai/system-gap-master` | Gap analysis & system state validation | Evaluates prerequisite capabilities before setting gates |
-| `ellmos-ai/source-resolver` | Cross-host source of truth resolution | Validates canonical file paths used in proof paths |
+| `open201miles/condition-gates` | Sub-step condition tracking & proof enforcement | **This module** (Core library & CLI) |
+| `open201miles/lock-master` | Multi-agent file & directory lock coordinator (`LOCK.*`) | Complementary: locks hold **other** actors away; gates block **self** |
+| `open201miles/hook-master` | Policy enforcement & agent consent gates | Cross-verifies system-wide governance hooks |
+| `open201miles/usmc` | Universal Shared Memory Core | Primary backend for cross-agent condition visibility |
+| `open201miles/memoryhooker` | Persistent context & memory retrieval | Contextual recall of gate histories and proofs |
+| `open201miles/system-gap-master` | Gap analysis & system state validation | Evaluates prerequisite capabilities before setting gates |
+| `open201miles/source-resolver` | Cross-host source of truth resolution | Validates canonical file paths used in proof paths |
 | `open-bricks` | Umbrella organization & software distribution | Architectural umbrella for modular AI engineering |
 
 ## Delimitation from the lock system

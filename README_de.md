@@ -3,9 +3,9 @@
 # condition-gates
 
 <p align="center">
-  <a href="https://github.com/ellmos-ai/condition-gates"><img src="https://img.shields.io/badge/python-3.10%2B-blue.svg" alt="Python 3.10+"></a>
+  <a href="https://github.com/open201miles/condition-gates"><img src="https://img.shields.io/badge/python-3.10%2B-blue.svg" alt="Python 3.10+"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="Lizenz: MIT"></a>
-  <a href="https://github.com/ellmos-ai/condition-gates/actions/workflows/ci.yml"><img src="https://img.shields.io/badge/CI-GitHub%20Actions-brightgreen.svg" alt="CI: GitHub Actions"></a>
+  <a href="https://github.com/open201miles/condition-gates/actions/workflows/ci.yml"><img src="https://img.shields.io/badge/CI-GitHub%20Actions-brightgreen.svg" alt="CI: GitHub Actions"></a>
   <a href="tests"><img src="https://img.shields.io/badge/tests-24%20passed%20%7C%20100%25%20gr%C3%BCn-brightgreen.svg" alt="Tests: 24 bestanden"></a>
   <a href="https://github.com/astral-sh/ruff"><img src="https://img.shields.io/badge/code%20style-ruff-261230.svg" alt="Ruff"></a>
   <a href="#speicher-erkennen-sonst-selbst-anlegen"><img src="https://img.shields.io/badge/architecture-USMC%20%7C%20SQLite%20Fallback-orange.svg" alt="Architektur: USMC | SQLite Fallback"></a>
@@ -25,7 +25,7 @@ Werkzeugabfrage **belegt** erfüllt ist. Gates überleben Session-Ende und Abbru
 
 Familie: `.ORCHESTRATION` · Art: `library` (CLI + Python-API) · Konsument: Skill `condition`
 
-Kanonische Quelle: `https://github.com/ellmos-ai/condition-gates`.
+Kanonische Quelle: `https://github.com/open201miles/condition-gates`.
 
 ---
 
@@ -202,13 +202,13 @@ Das Modul garantiert plattformübergreifend folgende deterministische Laufzeit-I
 
 | Modul / Repository | Schwerpunkt & Verantwortung | Integration mit `condition-gates` |
 |---|---|---|
-| `ellmos-ai/condition-gates` | Vorbedingungs-Gating & Evidenzprüfung | **Dieses Modul** (Kernbibliothek & CLI) |
-| `ellmos-ai/lock-master` | Multi-Agenten Datei- & Verzeichnis-Locks (`LOCK.*`) | Komplementär: Locks halten **andere** fern; Gates blockieren **mich selbst** |
-| `ellmos-ai/hook-master` | Richtliniendurchsetzung & Agenten-Consent-Gates | Verifiziert systemweite Governance-Hooks |
-| `ellmos-ai/usmc` | Universal Shared Memory Core | Primäres Backend für agentenübergreifende Transparenz |
-| `ellmos-ai/memoryhooker` | Persistenter Kontext- & Gedächtnisspeicher | Kontextueller Abruf früherer Gates und Nachweise |
-| `ellmos-ai/system-gap-master` | Lückenanalyse & Systemzustands-Validierung | Prüft Systemvoraussetzungen vor dem Setzen von Gates |
-| `ellmos-ai/source-resolver` | Cross-Host Source-of-Truth Auflösung | Validiert kanonische Pfade für Belegwege |
+| `open201miles/condition-gates` | Vorbedingungs-Gating & Evidenzprüfung | **Dieses Modul** (Kernbibliothek & CLI) |
+| `open201miles/lock-master` | Multi-Agenten Datei- & Verzeichnis-Locks (`LOCK.*`) | Komplementär: Locks halten **andere** fern; Gates blockieren **mich selbst** |
+| `open201miles/hook-master` | Richtliniendurchsetzung & Agenten-Consent-Gates | Verifiziert systemweite Governance-Hooks |
+| `open201miles/usmc` | Universal Shared Memory Core | Primäres Backend für agentenübergreifende Transparenz |
+| `open201miles/memoryhooker` | Persistenter Kontext- & Gedächtnisspeicher | Kontextueller Abruf früherer Gates und Nachweise |
+| `open201miles/system-gap-master` | Lückenanalyse & Systemzustands-Validierung | Prüft Systemvoraussetzungen vor dem Setzen von Gates |
+| `open201miles/source-resolver` | Cross-Host Source-of-Truth Auflösung | Validiert kanonische Pfade für Belegwege |
 | `open-bricks` | Dachorganisation & Software-Distribution | Architektonisches Dach für modulare KI-Systeme |
 
 ## Abgrenzung zum Lock-System

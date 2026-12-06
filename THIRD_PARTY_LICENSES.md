@@ -3,7 +3,7 @@
 - **Project:** `condition-gates`
 - **License:** [MIT License](LICENSE)
 - **Audit Date:** 2026-09-18
-- **Repository:** [ellmos-ai/condition-gates](https://github.com/ellmos-ai/condition-gates)
+- **Repository:** [open201miles/condition-gates](https://github.com/open201miles/condition-gates)
 - **Umbrella Collective:** [open-bricks](https://github.com/open-bricks)
 
 ---
