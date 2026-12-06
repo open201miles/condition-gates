@@ -4,7 +4,7 @@
 
 ## Overview
 
-- **Repository:** https://github.com/ellmos-ai/condition-gates
+- **Repository:** https://github.com/open201miles/condition-gates
 - **Primary Language:** Python (>=3.10)
 - **Architecture:** USMC Shared Memory with Standalone SQLite Fallback (`~/.condition-gates/gates.db`)
 - **Status:** Public (MIT License)
