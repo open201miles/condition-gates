@@ -2,7 +2,7 @@
 
 - **Project:** `condition-gates`
 - **License:** [MIT License](LICENSE)
-- **Audit Date:** 2026-09-18
+- **Audit Date:** 2026-12-20
 - **Repository:** [open201miles/condition-gates](https://github.com/open201miles/condition-gates)
 - **Umbrella Collective:** [open-bricks](https://github.com/open-bricks)
 
@@ -18,7 +18,7 @@
 
 | Package / Module | Version Spec | License | Type | Purpose |
 |---|---|---|---|---|
-| *Python Standard Library* | `>=3.10` | PSF-2.0 | Built-in | Core runtime: `argparse`, `dataclasses`, `datetime`, `json`, `os`, `pathlib`, `re`, `shutil`, `sqlite3`, `subprocess`, `sys`, `typing` |
+| *Python Standard Library* | `>=3.10` | PSF-2.0 | Built-in | Core runtime: `argparse`, `datetime`, `json`, `math`, `os`, `pathlib`, `re`, `shutil`, `sqlite3`, `subprocess`, `sys` |
 
 All state persistence is handled entirely via Python's built-in `sqlite3` driver (or USMC when present). Zero third-party telemetry, tracking, or external network egress calls are made.
 
@@ -28,9 +28,10 @@ The following tools are utilized exclusively for offline automated testing, code
 
 | Package / Tool | Version Spec | License | Scope | Purpose |
 |---|---|---|---|---|
-| [pytest](https://pytest.org/) | `>=7.0` | MIT | `[dev]` | Automated unit, contract, and metadata test runner |
+| [pytest](https://pytest.org/) | `>=8.0` | MIT | `[dev]` | Automated unit, contract, security, and metadata test runner |
 | [ruff](https://github.com/astral-sh/ruff) | `>=0.1.0` | MIT OR Apache-2.0 | `[dev]` | High-performance Python code style and lint enforcement |
-| [setuptools](https://github.com/pypa/setuptools) | `>=68.0` | MIT | `[build-system]` | Standard packaging and build backend |
+| [tomli](https://github.com/hukkin/tomli) | `>=2.0` (`python_version < '3.11'`) | MIT | `[dev]` | Backport TOML parser for contract tests on Python 3.10 |
+| [setuptools](https://github.com/pypa/setuptools) | `>=77.0.3` | MIT | `[build-system]` | PEP 621 / PEP 639 packaging and build backend |
 | [wheel](https://github.com/pypa/wheel) | `>=0.40` | MIT | `[build-system]` | Standard built-package distribution format |
 
 ---
@@ -50,14 +51,14 @@ The following tools are utilized exclusively for offline automated testing, code
 
 | Invariant | Scope | Guarantee |
 |---|---|---|
-| `INV-GATE-01` | **Session-Independent Persistence** | Gates survive session boundaries, process termination, and pipeline aborts via USMC memory or standalone SQLite. |
-| `INV-GATE-02` | **Fail-Closed Evidence Requirement** | `meet()` strictly requires empirical proof text; empty or whitespace proof is rejected fail-closed. |
-| `INV-GATE-03` | **Append-Only Audit Stream** | State changes are recorded as append-only event records, preserving complete historical lineage. |
-| `INV-GATE-04` | **Provider-Neutral Standard Actor** | Default actor ID is `condition-gates` rather than vendor-specific names, supporting configurable agent IDs. |
-| `INV-GATE-05` | **Structured JSON Metadata Separation** | CLI `--json` output cleanly separates backend diagnostics (`meta`) from domain payload (`gate`, `gates`). |
-| `INV-GATE-06` | **Zero Network Egress** | All persistence and querying remain 100% local; no external HTTP, telemetry, or cloud calls. |
-| `INV-GATE-07` | **Unprivileged User Execution (`RunAsInvoker`)** | All operations operate within normal user privileges without elevated access. |
-| `INV-GATE-08` | **Direct Launcher Portability** | Root `gates.py` enables immediate execution from arbitrary directories without prior pip installation. |
+| `INV-GATE-01` | **Immutable Append-Only History** | Every state transition (`open`, `meet`, `drop`) appends a new event record; prior states are never overwritten or deleted. |
+| `INV-GATE-02` | **Mandatory Empirical Evidence** | `meet()` and persisted `MET` records strictly require non-empty empirical proof text; missing evidence fails closed. |
+| `INV-GATE-03` | **Resilient Dual-Backend Auto-Detection** | Uses USMC working memory when reachable; falls back to local SQLite on transport unavailability while halting fail-closed on integrity errors. |
+| `INV-GATE-04` | **Zero Network Egress** | All persistence and querying remain 100% local; no external HTTP, SMB/UNC, telemetry, or cloud calls. |
+| `INV-GATE-05` | **Deterministic CLI Exit Code Contract** | Strict exit codes (`0` = Success, `1` = Domain/Validation/Storage Error, `2` = Gate Not Found via `GateNotFoundError`). |
+| `INV-GATE-06` | **Dual-Stream Machine-Readable JSON Contract** | CLI `--json` output cleanly separates backend diagnostics (`meta`) from payload (`gate`, `gates`, `diagnostics`, `error`), writing success to `stdout` and valid JSON errors to `stderr`. |
+| `INV-GATE-07` | **Separation of Management vs. Evaluation** | Gates manage and audit precondition lifecycles under unprivileged `RunAsInvoker` execution while condition evaluation stays owned by calling agents/skills. |
+| `INV-GATE-08` | **Open Source MIT Governance & Direct Portability** | MIT-licensed with zero external runtime dependencies, full SBOM transparency, and standalone `gates.py` launcher execution. |
 
 ### System & Governance Invariants (INV-LOCAL-01 .. INV-SLA-10)
 
@@ -65,20 +66,20 @@ The following tools are utilized exclusively for offline automated testing, code
 |---|---|---|
 | `INV-LOCAL-01` | Local-First & Zero-Egress | 100% offline-ready operations persisting to local storage; zero telemetry or external network calls. |
 | `INV-UNPRIV-02` | Unprivileged User Mode (`RunAsInvoker`) | All CLI commands, API calls, and background routines operate strictly in unprivileged user space. |
-| `INV-SQLITE-03` | ACID Storage Resiliency | Resilient multi-session concurrency via SQLite transactions or USMC shared state. |
-| `INV-SCHEMA-04` | Backward-Compatible Evolution | Idempotent schema design ensuring seamless backward compatibility across versions. |
-| `INV-BOUND-05` | Deterministic Memory Limits | Predictable event footprints preventing unbounded memory or storage growth. |
-| `INV-FILTER-06` | Fail-Closed Validation | Input sanitation rejecting blank conditions, empty evidence, and invalid state transitions. |
+| `INV-SQLITE-03` | ACID Storage Resiliency | Resilient multi-session concurrency via SQLite transactions or USMC shared state with fail-closed integrity validation. |
+| `INV-SCHEMA-04` | Backward-Compatible Evolution | Versioned USMC records (`format=json-v1`) with lossless text encoding and unambiguous legacy record read support. |
+| `INV-BOUND-05` | Deterministic Memory Limits | Predictable event footprints, tag-filtered USMC queries (`--tags gate`), and bounded identifier lengths. |
+| `INV-FILTER-06` | Fail-Closed Validation | Input sanitation rejecting blank conditions, empty evidence, terminal state reversals, delimiter injection, and symlink targets. |
 | `INV-LANG-07` | Bilingual Documentation Parity | Complete 1:1 parity between English and German documentation, with stable English CLI tokens. |
-| `INV-ISOL-08` | Strict State Isolation | Local state databases reside strictly in user-home app directories, isolated from git repos. |
+| `INV-ISOL-08` | Strict State Isolation | Local state databases reside strictly in user-home app directories (`0700`/`0600`), isolated from git repos. |
 | `INV-AUDIT-09` | Complete SPDX Audit Transparency | 100% Python standard library at runtime; zero mandatory external runtime dependencies and zero copyleft risks. |
-| `INV-SLA-10` | Cross-Platform Parity & SLA | Consistent behavior across Windows, Linux, and macOS with committed 48h response / 5-day triage security SLA. |
+| `INV-SLA-10` | Cross-Platform Parity & SLA | Consistent behavior across Windows, Linux, and macOS with committed 48h acknowledgement, 5-business-day triage, and 30-calendar-day remediation SLA. |
 
 ---
 
 ## License Texts & Attribution
 
-### MIT License (`condition-gates`, `pytest`, `setuptools`, `wheel`)
+### MIT License (`condition-gates`, `pytest`, `tomli`, `setuptools`, `wheel`)
 
 ```
 MIT License

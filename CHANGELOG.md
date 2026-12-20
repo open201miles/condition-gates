@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Security
+- **Shell-Free USMC Subprocess Transport (`CWE-78`, `CWE-88`, `CWE-426`)**: Replaced `shell=True` in `UsmcStore._run()` with `shell=False`, `stdin=subprocess.DEVNULL`, strict `--agent` option/control-character guards, and absolute `PATH` binary resolution excluding relative working-directory entries (`TASKPLAN 204`).
+- **Lossless Versioned USMC Record Codec & Fail-Closed Integrity (`CWE-150`, `CWE-20`)**: Added `format=json-v1` JSON string encoding with structural delimiter escaping (`\u007c`, line separators), tag-filtered queries (`--tags gate`), causal `_row`/UTC ordering, unambiguous legacy record readability, and `GateIntegrityError` (`UsmcRecordError`, `SqliteRecordError`) so corrupted or forged gate records never silently fall back to an empty SQLite database (`TASKPLAN 204`).
+- **Terminal Gate State Machine & UTC Timestamps (`CWE-367`, `CWE-704`)**: Restricted `meet()` and `drop()` strictly to `OPEN` (`OFFEN`) gates, enforced type/NUL/identifier sanitation, switched new timestamps to timezone-aware UTC ISO-8601 (`+00:00`), and introduced `GateNotFoundError` for deterministic CLI exit code `2` without substring collisions (`TASKPLAN 202`).
+- **SQLite Target & Permission Hardening (`CWE-59`, `CWE-732`)**: Rejected symlink and directory database targets, enforced atomic `0600` database creation and `0700` newly created parent directory modes on POSIX without modifying pre-existing shared directories, and validated persisted SQLite row types/states on load.
+- **Supply-Chain, Data-Gate & Disclosure Policy**: Added `.github/dependabot.yml` (`pip` + `github-actions`), PEP 561 `condition_gates/py.typed`, hardened `.gitignore` with Pre-Push Data-Gate patterns, added sdist/wheel archive verification in `.github/workflows/ci.yml`, updated `THIRD_PARTY_LICENSES.md`, and expanded `SECURITY.md` with bilingual EN/DE guidelines and a 30-calendar-day remediation target (`INV-SLA-10`).
+
 ## [0.1.2] - 2026-09-18
 
 ### Added

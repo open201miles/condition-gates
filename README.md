@@ -6,7 +6,7 @@
   <a href="https://github.com/open201miles/condition-gates"><img src="https://img.shields.io/badge/python-3.10%2B-blue.svg" alt="Python 3.10+"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="License: MIT"></a>
   <a href="https://github.com/open201miles/condition-gates/actions/workflows/ci.yml"><img src="https://img.shields.io/badge/CI-GitHub%20Actions-brightgreen.svg" alt="CI: GitHub Actions"></a>
-  <a href="tests"><img src="https://img.shields.io/badge/tests-24%20passed%20%7C%20100%25%20gr%C3%BCn-brightgreen.svg" alt="Tests: 24 passed"></a>
+  <a href="tests"><img src="https://img.shields.io/badge/tests-86%20passed%20%7C%20100%25%20green-brightgreen.svg" alt="Tests: 86 passed"></a>
   <a href="https://github.com/astral-sh/ruff"><img src="https://img.shields.io/badge/code%20style-ruff-261230.svg" alt="Ruff"></a>
   <a href="#storage-detect-it-otherwise-create-it"><img src="https://img.shields.io/badge/architecture-USMC%20%7C%20SQLite%20Fallback-orange.svg" alt="Architecture: USMC | SQLite Fallback"></a>
   <a href="#append-only"><img src="https://img.shields.io/badge/storage-Append--Only%20Audit-purple.svg" alt="Storage: Append-Only Audit"></a>
@@ -45,6 +45,7 @@ Canonical source: `https://github.com/open201miles/condition-gates`.
 - [Delimitation from the lock system](#delimitation-from-the-lock-system)
 - [Limits](#limits)
 - [Testing and Verification](#testing-and-verification)
+- [Security and Governance](#security-and-governance)
 - [License](#license)
 
 ---
@@ -117,9 +118,10 @@ Two backends behind one interface, selected automatically:
 | **SQLite** | otherwise — fallback without any foreign dependency | `~/.condition-gates/gates.db`, file and table are created on demand |
 
 The fallback is silent on purpose: a missing USMC is not an error but a host without that
-service. If USMC is installed but broken, that is reported on stderr and evaded anyway — a
-broken store must not halt the work. Every output states which backend won; `doctor` shows it
-explicitly.
+service. An unavailable USMC transport is reported on stderr before falling back to SQLite.
+Recognized gate-record integrity errors (`GateIntegrityError`) stop loading fail-closed and never
+select an empty SQLite store automatically. Every output states which backend won; `doctor` shows
+it explicitly.
 
 Anything can be forced:
 
@@ -132,9 +134,19 @@ CONDITION_GATES_AGENT=<agent-id>   # USMC only; default: condition-gates
 ## Append-only
 
 A status change appends a **new** record instead of altering the old one; per gate ID the most
-recent one applies. With USMC this is enforced (individual working entries cannot be deleted),
-with the SQLite backend it is deliberately kept the same — that way both behave identically and
-the history including its evidence stays readable.
+recent one applies. State transitions are strictly terminal: only `OPEN` (`OFFEN`) gates can
+transition once to `MET` (`ERFÜLLT`) or `DROPPED` (`VERWORFEN`), recorded with timezone-aware UTC
+ISO-8601 timestamps. With USMC append-only is enforced, and with the SQLite backend it is
+deliberately kept identical so the full audit lineage and evidence remain intact.
+
+New USMC notes use `GATE g1 | format=json-v1 | status=OFFEN | ...` and execute `usmc` natively
+with `shell=False`. Text fields are JSON strings; pipes (`\u007c`) and line breaks are escaped so
+gate text and tool outputs round-trip literally and can never inject status fields. Unambiguous
+legacy notes remain readable. Duplicate fields, unknown statuses or format versions, and malformed
+records raise `GateIntegrityError` rather than guessing a gate state.
+
+Update readers before enabling new writers in multi-host setups: older readers do not decode JSON
+text values. Existing USMC notes are not rewritten automatically.
 
 ## CLI
 
@@ -146,7 +158,7 @@ python -m condition_gates meet <id> --evidence "<proof text from the tool query>
 python -m condition_gates drop <id> --reason "<why it is moot>" [--json]
 ```
 
-Exit codes: `0` ok · `1` domain error (e.g. missing evidence) · `2` gate not found.
+Exit codes: `0` ok · `1` domain error (e.g. missing evidence or invalid transition) · `2` gate not found.
 
 ## Machine-readable output
 
@@ -191,9 +203,9 @@ The module guarantees the following deterministic runtime invariants across all 
 
 - **`INV-GATE-01` — Immutable Append-Only History**: Every state transition (`open`, `meet`, `drop`) appends a new event record. Prior states are never overwritten or deleted.
 - **`INV-GATE-02` — Mandatory Empirical Evidence**: A gate cannot transition to `MET` without non-empty evidence provided by the caller. Closing a gate without proof fails closed.
-- **`INV-GATE-03` — Resilient Dual-Backend Auto-Detection**: Uses USMC working memory when installed and responding; transparently falls back to local SQLite if USMC is missing or unresponsive.
+- **`INV-GATE-03` — Resilient Dual-Backend Auto-Detection**: Uses USMC working memory when installed and responding; transparently falls back to local SQLite if USMC is missing or unreachable, while halting fail-closed on record integrity violations.
 - **`INV-GATE-04` — Zero Network Egress**: The module is 100% local-first and self-contained; it never performs external network calls, telemetry, or remote state synchronizations.
-- **`INV-GATE-05` — Deterministic CLI Exit Code Contract**: Strict exit codes (`0` = Success, `1` = Domain/Validation Error, `2` = Gate Not Found).
+- **`INV-GATE-05` — Deterministic CLI Exit Code Contract**: Strict exit codes (`0` = Success, `1` = Domain/Validation Error, `2` = Gate Not Found via `GateNotFoundError`).
 - **`INV-GATE-06` — Dual-Stream Machine-Readable JSON Contract**: Standardized JSON envelope with segregated `meta` and command payload. Successful responses go to `stdout`, errors to `stderr`.
 - **`INV-GATE-07` — Separation of Management vs. Evaluation**: Gates manage and audit precondition lifecycles, while the logic for condition evaluation is decoupled and owned by calling skills/agents.
 - **`INV-GATE-08` — Open Source MIT Governance**: Licensed under the MIT License with zero external dependencies and full SBOM transparency.
@@ -245,7 +257,7 @@ called for that — it is not rebuilt here.
 ## Testing and Verification
 
 ```bash
-# Run pytest test suite including contract & metadata tests
+# Run pytest test suite including contract, security & metadata tests
 python -m pytest tests/ -v
 
 # Code style and linting
@@ -260,9 +272,9 @@ python -m lint_mermaid .
 
 ## Security and Governance
 
-- **Security Policy:** See [SECURITY.md](SECURITY.md) for vulnerability disclosure procedures, 48-hour response SLA, and architectural invariants.
+- **Security Policy:** See [SECURITY.md](SECURITY.md) for bilingual vulnerability disclosure procedures, 48-hour acknowledgement / 5-business-day triage / 30-calendar-day remediation SLAs, and architectural invariants.
 - **Third-Party Licenses & SBOM:** See [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) for the runtime dependency inventory (0 external dependencies, 100% Python Standard Library PSF-2.0), unprivileged `RunAsInvoker` execution model, and system invariants.
-- **CI Automation:** Multi-OS CI matrix across Ubuntu and Windows on Python 3.10, 3.11, 3.12, and 3.13 (`.github/workflows/ci.yml`).
+- **CI Automation:** Multi-OS CI matrix across Ubuntu and Windows on Python 3.10, 3.11, 3.12, and 3.13 (`.github/workflows/ci.yml`) plus weekly Dependabot monitoring (`.github/dependabot.yml`).
 
 ## License
 

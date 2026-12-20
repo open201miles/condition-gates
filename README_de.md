@@ -6,7 +6,7 @@
   <a href="https://github.com/open201miles/condition-gates"><img src="https://img.shields.io/badge/python-3.10%2B-blue.svg" alt="Python 3.10+"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="Lizenz: MIT"></a>
   <a href="https://github.com/open201miles/condition-gates/actions/workflows/ci.yml"><img src="https://img.shields.io/badge/CI-GitHub%20Actions-brightgreen.svg" alt="CI: GitHub Actions"></a>
-  <a href="tests"><img src="https://img.shields.io/badge/tests-24%20passed%20%7C%20100%25%20gr%C3%BCn-brightgreen.svg" alt="Tests: 24 bestanden"></a>
+  <a href="tests"><img src="https://img.shields.io/badge/tests-86%20passed%20%7C%20100%25%20gr%C3%BCn-brightgreen.svg" alt="Tests: 86 bestanden"></a>
   <a href="https://github.com/astral-sh/ruff"><img src="https://img.shields.io/badge/code%20style-ruff-261230.svg" alt="Ruff"></a>
   <a href="#speicher-erkennen-sonst-selbst-anlegen"><img src="https://img.shields.io/badge/architecture-USMC%20%7C%20SQLite%20Fallback-orange.svg" alt="Architektur: USMC | SQLite Fallback"></a>
   <a href="#append-only"><img src="https://img.shields.io/badge/storage-Append--Only%20Audit-purple.svg" alt="Speicher: Append-Only Audit"></a>
@@ -45,6 +45,7 @@ Kanonische Quelle: `https://github.com/open201miles/condition-gates`.
 - [Abgrenzung zum Lock-System](#abgrenzung-zum-lock-system)
 - [Grenzen](#grenzen)
 - [Testen und Verifikation](#testen-und-verifikation)
+- [Sicherheit und Governance](#sicherheit-und-governance)
 - [Lizenz](#lizenz)
 
 ---
@@ -117,8 +118,9 @@ Zwei Backends hinter einer Schnittstelle, Auswahl automatisch:
 | **SQLite** | sonst — Fallback ohne jede Fremdabhängigkeit | `~/.condition-gates/gates.db`, Datei und Tabelle werden bei Bedarf selbst angelegt |
 
 Der Fallback ist absichtlich still: Ein fehlendes USMC ist kein Fehler, sondern ein Host ohne
-diesen Dienst. Ist USMC zwar installiert, aber defekt, wird das auf stderr gemeldet und trotzdem
-ausgewichen — ein kaputter Speicher darf die Arbeit nicht anhalten. Welches Backend gewonnen hat,
+diesen Dienst. Ein nicht erreichbarer USMC-Transport wird vor dem SQLite-Fallback auf stderr
+gemeldet. Erkannte Datenfehler in Gate-Datensätzen (`GateIntegrityError`) stoppen das Laden
+fail-closed und wählen nie automatisch einen leeren SQLite-Speicher. Welches Backend gewonnen hat,
 sagt jede Ausgabe; `doctor` zeigt es explizit.
 
 Erzwingen lässt sich alles:
@@ -132,9 +134,21 @@ CONDITION_GATES_AGENT=<agent-id>   # USMC only; default: condition-gates
 ## Append-only
 
 Ein Statuswechsel hängt einen **neuen** Datensatz an, statt den alten zu ändern; pro Gate-ID gilt
-der jüngste. Bei USMC ist das erzwungen (einzelne Working-Einträge lassen sich nicht löschen),
-beim SQLite-Backend bewusst gleich gehalten — so verhalten sich beide identisch und die Historie
-samt Evidenz bleibt lesbar.
+der jüngste. Zustandsübergänge sind strikt terminal: Ausschließlich offene Gates (`OFFEN`) können
+genau einmal erfüllt (`ERFÜLLT`) oder verworfen (`VERWORFEN`) werden und tragen zonenbewusste
+UTC-ISO-8601-Zeitstempel. Bei USMC ist Append-only erzwungen, beim SQLite-Backend bewusst identisch
+gehalten — so bleibt die vollständige Historie samt Evidenz lesbar.
+
+Neue USMC-Notizen verwenden `GATE g1 | format=json-v1 | status=OFFEN | ...` und rufen `usmc` nativ
+mit `shell=False` auf. Textfelder sind JSON-Zeichenketten; senkrechte Striche (`\u007c`) und
+Zeilenumbrüche werden maskiert, sodass Texte und Werkzeugausgaben beim Rundlauf unverändert bleiben
+und niemals Statusfelder injizieren können. Eindeutige Altbestände bleiben lesbar. Doppelte Felder,
+unbekannte Statuswerte oder Formatversionen sowie beschädigte Datensätze lösen `GateIntegrityError`
+aus, statt einen Gate-Zustand zu raten.
+
+In Multi-Host-Umgebungen zuerst die Leser aktualisieren, danach neue Schreiber aktivieren: Alte
+Leser dekodieren die JSON-Textwerte nicht. Bestehende USMC-Notizen werden nicht automatisch
+umgeschrieben.
 
 ## CLI
 
@@ -146,7 +160,7 @@ python -m condition_gates meet <id> --evidence "<proof text from the tool query>
 python -m condition_gates drop <id> --reason "<why it is moot>" [--json]
 ```
 
-Exit-Codes: `0` ok · `1` fachlicher Fehler (z. B. fehlende Evidenz) · `2` Gate nicht gefunden.
+Exit-Codes: `0` ok · `1` fachlicher Fehler (z. B. fehlende Evidenz oder verbotener Übergang) · `2` Gate nicht gefunden.
 
 ## Maschinenlesbare Ausgabe
 
@@ -191,9 +205,9 @@ Das Modul garantiert plattformübergreifend folgende deterministische Laufzeit-I
 
 - **`INV-GATE-01` — Unveränderliche Append-Only Historie**: Jeder Zustandswechsel (`open`, `meet`, `drop`) hängt ein neues Ereignis an. Bestehende Daten werden weder überschrieben noch gelöscht.
 - **`INV-GATE-02` — Obligatorische Empirische Evidenz**: Ein Gate kann nicht ohne nicht-leere Evidenz in den Status `MET` übergehen. Ein Abschlussversuch ohne Beweis schlägt fehl (Fail-Closed).
-- **`INV-GATE-03` — Resiliente Backend-Autodetektion**: Nutzt bevorzugt den USMC-Arbeitsspeicher; weicht bei Nichtverfügbarkeit oder Fehlern transparent und lautlos auf eine lokale SQLite-Datenbank aus.
+- **`INV-GATE-03` — Resiliente Backend-Autodetektion**: Nutzt bevorzugt den USMC-Arbeitsspeicher; weicht bei Nichtverfügbarkeit oder Transportfehlern auf eine lokale SQLite-Datenbank aus und stoppt bei Datensatz-Integritätsfehlern fail-closed.
 - **`INV-GATE-04` — Null Netzwerk-Egress (Zero-Egress)**: 100 % lokal und autark; keinerlei Netzwerkaufrufe, Telemetrie oder externe Synchronisationsprozesse.
-- **`INV-GATE-05` — Deterministischer CLI-Exit-Code-Vertrag**: Verbindliche Exit-Codes (`0` = Erfolg, `1` = Fachlicher Validierungsfehler, `2` = Gate nicht gefunden).
+- **`INV-GATE-05` — Deterministischer CLI-Exit-Code-Vertrag**: Verbindliche Exit-Codes (`0` = Erfolg, `1` = Fachlicher Validierungsfehler, `2` = Gate nicht gefunden via `GateNotFoundError`).
 - **`INV-GATE-06` — Maschinenlesbarer JSON-Vertrag**: Strikte Trennung von `meta`-Informationen und Nutzdaten. Erfolgreiche JSON-Daten auf `stdout`, Fehler auf `stderr`.
 - **`INV-GATE-07` — Trennung von Verwaltung und Bewertung**: Gates verwalten und protokollieren Vorbedingungen, die fachliche Auswertung obliegt dem aufrufenden Agenten oder Skill.
 - **`INV-GATE-08` — Open-Source-MIT-Governance**: Lizenziert unter der MIT-Lizenz ohne externe Abhängigkeiten und mit vollständiger SBOM-Transparenz.
@@ -245,7 +259,7 @@ aufgerufen — nicht hier nachgebaut.
 ## Testen und Verifikation
 
 ```bash
-# Pytest-Testsuite inklusive Vertragstests ausführen
+# Pytest-Testsuite inklusive Vertrags-, Sicherheits- & Metadatentests ausführen
 python -m pytest tests/ -v
 
 # Code-Stil und Linting
@@ -260,9 +274,9 @@ python -m lint_mermaid .
 
 ## Sicherheit und Governance
 
-- **Sicherheitsrichtlinie:** Siehe [SECURITY.md](SECURITY.md) für Richtlinien zur Schwachstellenmeldung, das 48h-SLA und Architektur-Invarianten.
-- **Drittanbieterlizenzen & SBOM:** Siehe [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) für das Laufzeit-Inventar (0 externe Abhängigkeiten, 100% Python Standard Library PSF-2.0), unprivilegiertes `RunAsInvoker`-Ausführungsmodell und System-Invarianten.
-- **CI-Automation:** Multi-OS CI-Matrix auf Ubuntu und Windows über Python 3.10, 3.11, 3.12 und 3.13 (`.github/workflows/ci.yml`).
+- **Sicherheitsrichtlinie:** Siehe [SECURITY.md](SECURITY.md) für zweisprachige Richtlinien zur Schwachstellenmeldung, die verbindlichen SLAs (48h Bestätigung / 5 Werktage Triage / 30 Kalendertage Behebungsziel) und Architektur-Invarianten.
+- **Drittanbieterlizenzen & SBOM:** Siehe [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) für das Laufzeit-Inventar (0 externe Abhängigkeiten, 100 % Python Standard Library PSF-2.0), unprivilegiertes `RunAsInvoker`-Ausführungsmodell und System-Invarianten.
+- **CI-Automation:** Multi-OS CI-Matrix auf Ubuntu und Windows über Python 3.10, 3.11, 3.12 und 3.13 (`.github/workflows/ci.yml`) sowie wöchentliches Dependabot-Monitoring (`.github/dependabot.yml`).
 
 ## Lizenz
 

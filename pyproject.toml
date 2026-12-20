@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=77", "wheel"]
+requires = ["setuptools>=77.0.3", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -27,6 +27,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
 ]
 dependencies = []
 
@@ -44,9 +45,9 @@ Umbrella = "https://github.com/open-bricks"
 
 [project.optional-dependencies]
 dev = [
-    "pytest>=7.0",
+    "pytest>=8.0",
     "ruff>=0.1.0",
-    "tomli>=1.1; python_version < '3.11'",
+    "tomli>=2.0; python_version < '3.11'",
 ]
 
 [project.scripts]
@@ -55,13 +56,26 @@ condition-gates = "condition_gates.cli:main"
 [tool.setuptools.packages.find]
 include = ["condition_gates*"]
 
+[tool.setuptools.package-data]
+condition_gates = ["py.typed"]
+
 [tool.pytest.ini_options]
 minversion = "7.0"
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 pythonpath = ["."]
-addopts = "-ra -v"
-norecursedirs = [".git", ".pytest_cache", "__pycache__", "build", "dist", ".venv", "venv"]
+addopts = "-ra -v --strict-markers --strict-config"
+norecursedirs = [
+    ".git",
+    ".pytest_cache",
+    ".pytest_temp",
+    ".pytest_tmp",
+    "__pycache__",
+    "build",
+    "dist",
+    ".venv",
+    "venv",
+]
 
 [tool.ruff]
 line-length = 100
