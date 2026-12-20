@@ -28,6 +28,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
@@ -36,17 +38,41 @@ jobs:
 
       - name: Install dependencies
         run: |
-          python -m pip install --upgrade pip
+          python -m pip install --upgrade pip build
           python -m pip install -e ".[dev]"
+          python -m pip check
 
       - name: Validate Python syntax (compileall)
         run: |
-          python -m compileall -q condition_gates tests
+          python -B -X utf8 -m compileall -q condition_gates tests gates.py
 
       - name: Lint with Ruff
         run: |
-          python -m ruff check .
+          python -m ruff check --no-cache .
 
       - name: Run test suite
         run: |
-          python -m pytest -ra -v
+          python -B -X utf8 -m pytest -p no:cacheprovider -W error -ra -v
+
+      - name: Verify sdist and wheel contents
+        shell: bash
+        run: |
+          python -B -X utf8 -m build --sdist --wheel
+          python -B -X utf8 - <<'PY'
+          import glob
+          import tarfile
+          import zipfile
+
+          whls = glob.glob("dist/*.whl")
+          sds = glob.glob("dist/*.tar.gz")
+          assert len(whls) == 1 and len(sds) == 1
+          with zipfile.ZipFile(whls[0]) as zf:
+              wn = zf.namelist()
+          assert "condition_gates/py.typed" in wn
+          assert any(n.endswith("LICENSE") for n in wn)
+          assert any(n.endswith("THIRD_PARTY_LICENSES.md") for n in wn)
+          with tarfile.open(sds[0]) as tf:
+              sn = tf.getnames()
+          assert any(n.endswith("/gates.py") for n in sn)
+          assert any(n.endswith("/condition_gates/py.typed") for n in sn)
+          PY

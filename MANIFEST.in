@@ -4,6 +4,10 @@ include README_de.md
 include CHANGELOG.md
 include SECURITY.md
 include THIRD_PARTY_LICENSES.md
+include TODO.md
 include llms.txt
 include ellmos-module.v2.json
+include gates.py
+include condition_gates/py.typed
+recursive-include assets *.png
 recursive-include tests *.py

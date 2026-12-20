@@ -1,11 +1,32 @@
 # TODO — condition-gates
 
+## STATUS
+
+| Category | Status | Notes |
+|---|---|---|
+| 1. `.gitignore` (minimum + Data-Gate) | PASS | Includes `*.pyc`, `.env*`, `*.db`, `*.sqlite*`, `.venv/`, `.idea/`, `.vscode/`, `data/`, keys/tokens, Data-Gate |
+| 2. `README.md` (English primary + `README_de.md`) | PASS | Bilingual 1:1 parity (`README.md` EN, `README_de.md` DE) |
+| 3. `LICENSE` & `THIRD_PARTY_LICENSES.md` | PASS | MIT License + zero-dependency Level-1 SBOM (`Re-Audit: 2026-12-20`) |
+| 4. No `.db` / runtime dumps tracked | PASS | Verified clean (`0` tracked databases or dumps) |
+| 5. No `.env` files tracked | PASS | Verified clean (`0` tracked environment files) |
+| 6. No secrets in tracked files | PASS | Verified clean (`0` credentials, API keys, or tokens) |
+| 7. No hardcoded personal paths | PASS | User-neutral paths (`~/.condition-gates/gates.db`) |
+| 8. No PII patterns | PASS | Verified clean |
+| 9. No BACH-internal documents | PASS | Verified clean |
+| 10. `TODO.md` with `STATUS` table | PASS | All 10 release & security gates green |
+
 ## Aktueller Prüfstand
 
-Stand 2026-09-18 · Version 0.1.2 · 24 Tests bestanden · Multi-OS CI-Matrix, Ruff und `compileall` sauber.
+Stand 2026-12-20 · Version 0.1.2 · Security- & Dependency-Audit abgeschlossen (`10/10` Final-Gate-Checks PASS, Multi-OS CI-Matrix, Ruff, `compileall`, Wheel-/Sdist-Build und Zweitabnahme sauber).
 
 ## Erledigt
 
+- [x] **2026-12-20 (Security- & Dependency-Audit — Subprozess-, Datensatz-, Zustands- & Supply-Chain-Härtung):**
+  - `UsmcStore._run()` auf `shell=False` mit `stdin=DEVNULL`, CWD-freier absoluter `PATH`-Auflösung (`CWE-426`) und strikter `--agent`-Optionsvalidierung (`CWE-78`/`CWE-88`) umgestellt (**TASKPLAN 204**).
+  - Versioniertes USMC-Datensatzformat `format=json-v1` (verlustfreie JSON-Textkodierung inkl. `\u007c`-Maskierung, Tag-Filter `--tags gate`, kausale `_row`/UTC-Ordnung, eindeutige Altbestands-Lesbarkeit) sowie Fail-Closed-Integritätsfehler (`GateIntegrityError` / `UsmcRecordError` / `SqliteRecordError` ohne stillen Wechsel auf leeres SQLite) umgesetzt (**TASKPLAN 204**).
+  - Terminale Gate-Zustandsmaschine (`OPEN -> MET | DROPPED`, Abweisung von `meet` auf verworfenen sowie `drop` auf erfüllten/verworfenen Gates), zonenbewusste UTC-ISO-8601-Zeitstempel (`+00:00`), strikte `gate_id`-/Typ-/NUL-Prüfung und `GateNotFoundError` für deterministischen Exit-Code `2` umgesetzt (**TASKPLAN 202**).
+  - `SqliteStore` gegen Symlink-/Verzeichnisziele (`CWE-59`) und ungeschützte Dateiberechtigungen (`0700`/`0600` unter Wahrung vorbestehender Elternordner, `CWE-732`) gehärtet.
+  - PEP-561-Marker `condition_gates/py.typed`, `.github/dependabot.yml` (`pip` + `github-actions`), Data-Gate-`.gitignore` (`SEC-bach-rescue-tag-2026-11-22`), zweisprachige `SECURITY.md` mit 30-Kalendertage-SLA (`INV-SLA-10`), `THIRD_PARTY_LICENSES.md`-Re-Audit und hermetische Sicherheits-/Vertragstests ergänzt.
 - [x] **2026-09-18 (Pfad A — CI-Matrix, PEP 621 Standardisation, SBOM & Governance):**
   - Multi-OS GitHub Actions CI-Matrix (`.github/workflows/ci.yml`) für Ubuntu und Windows über Python 3.10, 3.11, 3.12 und 3.13 mit Concurrency-Guards, Least-Privilege-Rechten (`contents: read`) und 15-Minuten-Timeout.
   - Lifecycle-Workflows `.github/workflows/stale.yml` und `.github/workflows/welcome.yml` hinzugefügt.
@@ -78,18 +99,18 @@ Manifest 0.1.1 ausweisen.
       (high, easy, local). Drei ungenutzte Imports entfernen/klären, den
       Runtime-Versionswert synchronisieren und die veraltete 7/7-Statuszahl
       erst nach neuer Messung aktualisieren.
-- [ ] **TASKPLAN 202 — Gate-Zustandsübergänge terminal und Zeitstempel
-      zonenbewusst machen** (high, medium, local). Nur offene Gates dürfen
-      einmal geschlossen oder verworfen werden; neue Zeitstempel müssen
-      UTC-ISO-8601 mit Offset tragen.
+- [x] **TASKPLAN 202 — Gate-Zustandsübergänge terminal und Zeitstempel
+      zonenbewusst machen** (high, medium, local; umgesetzt 2026-12-20). Nur offene Gates dürfen
+      einmal geschlossen oder verworfen werden; neue Zeitstempel tragen
+      UTC-ISO-8601 mit Offset (`+00:00`).
 - [x] **TASKPLAN 203 — Backend-Nachweis in allen CLI-Ausgaben und JSON stabil
       gemacht** (medium, easy, local). Plain- und JSON-Ausgaben nennen das
       Backend jetzt durchgängig; die READMEs dokumentieren den getrennten
       `meta`-Bereich und gültige Shell-Assignments.
-- [ ] **TASKPLAN 204 — USMC-Transportargumente und Gate-Inhalte verlustfrei
-      absichern** (high, medium, local). Shell-/argv-Verhalten und die
-      pipe-separierte Freitextkodierung brauchen Mock-/Round-trip-Belege, ohne
-      SQLite-Fallback oder PRIVATE-Gate zu ändern.
+- [x] **TASKPLAN 204 — USMC-Transportargumente und Gate-Inhalte verlustfrei
+      absichern** (high, medium, local; umgesetzt 2026-12-20). Native `shell=False`-Ausführung
+      und versionierte `format=json-v1`-Freitextkodierung mit synthetischen Prozess- und
+      Round-trip-Belegen abgesichert.
 
 ### Offene Entscheidungen
 
