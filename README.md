@@ -8,7 +8,6 @@
   <a href="https://github.com/open201miles/condition-gates/actions/workflows/ci.yml"><img src="https://img.shields.io/badge/CI-GitHub%20Actions-brightgreen.svg" alt="CI: GitHub Actions"></a>
   <a href="https://github.com/astral-sh/ruff"><img src="https://img.shields.io/badge/code%20style-ruff-261230.svg" alt="Ruff"></a>
   <a href="#storage-detect-it-otherwise-create-it"><img src="https://img.shields.io/badge/architecture-USMC%20%7C%20SQLite%20Fallback-orange.svg" alt="Architecture: USMC | SQLite Fallback"></a>
-  <a href="#governance-and-runtime-invariants"><img src="https://img.shields.io/badge/security-Zero%20Network%20Egress-blue.svg" alt="Security: Zero Network Egress"></a>
   <a href="#evidence-requirement"><img src="https://img.shields.io/badge/policy-Fail--Closed%20Proof-red.svg" alt="Policy: Fail-Closed Proof"></a>
   <a href="llms.txt"><img src="https://img.shields.io/badge/context-llms.txt%20ready-informational.svg" alt="llms.txt ready"></a>
   <a href="https://github.com/ellmos-ai"><img src="https://img.shields.io/badge/ecosystem-ellmos--ai-blue.svg" alt="Ecosystem: ellmos-ai"></a>
