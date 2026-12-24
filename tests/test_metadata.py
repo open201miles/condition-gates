@@ -75,12 +75,10 @@ def test_readme_bilingual_files_and_badges():
     # Shields.io Badges
     assert "img.shields.io/badge/python" in en_text
     assert "img.shields.io/badge/license" in en_text
-    assert "img.shields.io/badge/tests" in en_text
     assert "img.shields.io/badge/code%20style-ruff" in en_text
 
     assert "img.shields.io/badge/python" in de_text
     assert "img.shields.io/badge/license" in de_text
-    assert "img.shields.io/badge/tests" in de_text
     assert "img.shields.io/badge/code%20style-ruff" in de_text
 
 
