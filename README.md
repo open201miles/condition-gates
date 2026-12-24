@@ -6,11 +6,8 @@
   <a href="https://github.com/open201miles/condition-gates"><img src="https://img.shields.io/badge/python-3.10%2B-blue.svg" alt="Python 3.10+"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="License: MIT"></a>
   <a href="https://github.com/open201miles/condition-gates/actions/workflows/ci.yml"><img src="https://img.shields.io/badge/CI-GitHub%20Actions-brightgreen.svg" alt="CI: GitHub Actions"></a>
-  <a href="tests"><img src="https://img.shields.io/badge/tests-24%20passed%20%7C%20100%25%20gr%C3%BCn-brightgreen.svg" alt="Tests: 24 passed"></a>
   <a href="https://github.com/astral-sh/ruff"><img src="https://img.shields.io/badge/code%20style-ruff-261230.svg" alt="Ruff"></a>
   <a href="#storage-detect-it-otherwise-create-it"><img src="https://img.shields.io/badge/architecture-USMC%20%7C%20SQLite%20Fallback-orange.svg" alt="Architecture: USMC | SQLite Fallback"></a>
-  <a href="#append-only"><img src="https://img.shields.io/badge/storage-Append--Only%20Audit-purple.svg" alt="Storage: Append-Only Audit"></a>
-  <a href="#governance-and-runtime-invariants"><img src="https://img.shields.io/badge/security-Zero%20Network%20Egress-blue.svg" alt="Security: Zero Network Egress"></a>
   <a href="#evidence-requirement"><img src="https://img.shields.io/badge/policy-Fail--Closed%20Proof-red.svg" alt="Policy: Fail-Closed Proof"></a>
   <a href="llms.txt"><img src="https://img.shields.io/badge/context-llms.txt%20ready-informational.svg" alt="llms.txt ready"></a>
   <a href="https://github.com/ellmos-ai"><img src="https://img.shields.io/badge/ecosystem-ellmos--ai-blue.svg" alt="Ecosystem: ellmos-ai"></a>

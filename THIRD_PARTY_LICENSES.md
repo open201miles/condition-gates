@@ -72,7 +72,7 @@ The following tools are utilized exclusively for offline automated testing, code
 | `INV-LANG-07` | Bilingual Documentation Parity | Complete 1:1 parity between English and German documentation, with stable English CLI tokens. |
 | `INV-ISOL-08` | Strict State Isolation | Local state databases reside strictly in user-home app directories, isolated from git repos. |
 | `INV-AUDIT-09` | Complete SPDX Audit Transparency | 100% Python standard library at runtime; zero mandatory external runtime dependencies and zero copyleft risks. |
-| `INV-SLA-10` | Cross-Platform Parity & SLA | Consistent behavior across Windows, Linux, and macOS with committed 48h response / 5-day triage security SLA. |
+| `INV-SLA-10` | Cross-Platform Parity & SLA | Consistent behavior across Windows, Linux, and macOS with targeted 48h response / 5-day triage security SLA. |
 
 ---
 
